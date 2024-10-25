@@ -1,26 +1,34 @@
 import heapq
 from collections import deque
 from dataclasses import dataclass
-from typing import Generator
+from typing import Coroutine
+
 
 @dataclass
 class ProcessEvent:
     time: int
-    proceso: "Generator"
+    proceso: Coroutine
     priority: int = 0
 
     def __lt__(self, other):
         return (self.time, self.priority) < (other.time, other.priority)
 
+
 class Awaitable:
+    def __init__(self, x):
+        self.x = x
+
     def __await__(self):
-        yield
+        yield self.x
+
 
 class StopSimulation(Exception):
-    pass        
+    pass
 
-def switch_task():
-    return Awaitable()
+
+def switch_task(x):
+    return Awaitable(x)
+
 
 class Environment:
     def __init__(self):
@@ -37,9 +45,9 @@ class Environment:
         next_time = self.reloj + duration
         heapq.heappush(self.sleeping, ProcessEvent(next_time, self.current))
         self.current = None
-        await switch_task()
+        await switch_task(next_time)
 
-    def process(self, task):
+    def process(self, task: Coroutine):
         self.ready.append(task)
         return task
 
@@ -53,7 +61,8 @@ class Environment:
                 self.ready.append(next_task.proceso)
             self.current = self.ready.popleft()
             try:
-                self.current.send(None)
+                x = self.current.send(None)
+                print(f"{x=}")
                 if self.current:
                     self.ready.append(self.current)
             except StopIteration:
