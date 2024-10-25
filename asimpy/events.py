@@ -203,10 +203,10 @@ class Interruption(Event):
         self._defused = True  # Para que el bucle de eventos no eleve la excepción
 
         if process._value is not PENDING:
-            raise RuntimeError(f'{process} has terminated and cannot be interrupted.')
+            raise RuntimeError(f"{process} has terminated and cannot be interrupted.")
 
         if process is self.env.active_process:
-            raise RuntimeError('A process is not allowed to interrupt itself.')
+            raise RuntimeError("A process is not allowed to interrupt itself.")
 
         self.process = process
         self.env.schedule(self, URGENT)
