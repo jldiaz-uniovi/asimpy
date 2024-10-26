@@ -3,7 +3,7 @@ from core2 import Environment
 # Adaptado de https://simpy.readthedocs.io/en/latest/simpy_intro/process_interaction.html#waiting-for-a-process
 
 
-class Car(object):
+class Car:
     def __init__(self, env):
         self.env = env
         # Start the run process everytime an instance is created.

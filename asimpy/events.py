@@ -1,18 +1,18 @@
 from __future__ import annotations
 
 from typing import (
-    Union,
+    TYPE_CHECKING,
+    Any,
+    Callable,
+    Coroutine,
     NewType,
     Optional,
-    Coroutine,
-    Any,
     TypeVar,
-    Callable,
-    TYPE_CHECKING,
 )
 
 if TYPE_CHECKING:
     from types import FrameType
+
     from core2 import Environment, SimTime
 
 from exceptions import Interrupt
@@ -54,7 +54,7 @@ class Event:
     _defused: bool
     _value: Any = PENDING
 
-    def __init__(self, env: "Environment"):
+    def __init__(self, env: Environment):
         self.env = env
         self.callbacks: EventCallbacks = []
         # No se inicializa ni _ok ni _defused de momento.
@@ -156,7 +156,7 @@ class Timeout(Event):
     # Un evento que se autoplanifica para dentro de un tiempo dado
     def __init__(
         self,
-        env: "Environment",
+        env: Environment,
         delay: SimTime,
         value: Optional[Any] = None,
     ):
@@ -227,7 +227,7 @@ class Interruption(Event):
 
 class Process(Event):
     def __init__(
-        self, env: "Environment", coroutine: ProcessRoutine, debug: bool = False
+        self, env: Environment, coroutine: ProcessRoutine, debug: bool = False
     ):
         self.env = env
         self._coroutine = coroutine

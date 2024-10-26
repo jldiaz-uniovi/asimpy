@@ -20,6 +20,8 @@ env = asimpy.Environment()
 bcs = asimpy.Resource(env, capacity=2)
 
 for i in range(4):
-    env.process(car(env, "Car %d" % i, bcs, i * 2, 5))
+    c = car(env, "Car %d" % i, bcs, i * 2, 10)
+    c.__name__ = "car_%d" % i
+    env.process(c)
 
 env.run()

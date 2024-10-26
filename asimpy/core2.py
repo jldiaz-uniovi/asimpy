@@ -1,16 +1,18 @@
 from __future__ import annotations
 
-from heapq import heappush, heappop
-from typing import Union, Optional, Any
+import re
+from heapq import heappop, heappush
 from itertools import count
+from typing import Any, Optional, Union
+
 from events import (
-    Event,
-    Timeout,
-    Process,
-    ProcessRoutine,
     NORMAL,
     URGENT,
+    Event,
     EventPriority,
+    Process,
+    ProcessRoutine,
+    Timeout,
 )
 
 SimTime = Union[int, float]
@@ -28,7 +30,7 @@ class StopSimulation(Exception):
     """Indicates that the simulation should stop now."""
 
     @classmethod
-    def callback(cls, event: "Event") -> None:
+    def callback(cls, event: Event) -> None:
         # Este método se añadirá como callback al evento que marca el fin de la simulación,
         # de modo que cuando ese evento se procese, se ejecutará este códigp
         if event.ok:
@@ -41,8 +43,9 @@ class StopSimulation(Exception):
 
 # Motor de simulación --------------------------------------------
 class Environment:
-    def __init__(self, initial_time: SimTime = 0):
+    def __init__(self, initial_time: SimTime = 0, debug: bool = False):
         self._now = initial_time
+        self._debug = debug
         self._queue: list[tuple[SimTime, EventPriority, int, Event]] = (
             []
         )  # The list of all currently scheduled events.
@@ -82,6 +85,8 @@ class Environment:
 
         # Sacar todos los callbacks del evento (dejando la lista  None) y procesarlos
         callbacks, event.callbacks = event.callbacks, None  # type: ignore
+        if self._debug:
+            self.print_debug(event, callbacks)
         try:
             for callback in callbacks:
                 callback(event)
@@ -168,3 +173,9 @@ class Environment:
                 ) from None
         # Esta línea se alcanza si se acabó la lista de eventos y no había until o fue procesado.
         return None
+
+    def print_debug(self, event: Event, callbacks: list[Event]) -> None:
+        first_line = f"DEBUG: {self.now:04d}: {event} callbacks=[{', '.join(str(c) for c in callbacks)}]"
+        second_line = f"           : _queue = {', '.join('(%s, %s, %s, %s)' % x for x in sorted(self._queue))}"
+        resultado = re.sub(r" object at 0x[0-9a-fA-F]+", "", f"{first_line}\n{second_line}")
+        print(resultado)

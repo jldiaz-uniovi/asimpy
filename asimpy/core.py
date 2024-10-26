@@ -68,11 +68,10 @@ class Environment:
             except StopIteration:
                 # print(f"Task {debug_info} finished")
                 print(f"No more tasks. Simulation ends at {self.now}")
-                pass
             except StopSimulation:
                 print(f"Simulation stopped at {self.now}")
                 break
 
     async def stop_at(self, until):
         await self.timeout(until - self.now)
-        raise StopSimulation()
+        raise StopSimulation
