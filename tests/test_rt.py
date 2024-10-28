@@ -10,11 +10,11 @@ import pytest
 from simpy.rt import RealtimeEnvironment
 
 
-def process(env, log, sleep_time, timeout=1):
+async def process(env, log, sleep_time, timeout=1):
     """Test process."""
     while True:
         sleep(sleep_time)
-        yield env.timeout(timeout)
+        await env.timeout(timeout)
         log.append(env.now)
 
 

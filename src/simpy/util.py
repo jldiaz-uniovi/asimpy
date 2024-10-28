@@ -26,7 +26,7 @@ def start_delayed(
         >>> from simpy.util import start_delayed
         >>> def my_process(env, x):
         ...     print(f'{env.now}, {x}')
-        ...     yield env.timeout(1)
+        ...     await env.timeout(1)
         ...
         >>> env = Environment()
         >>> proc = start_delayed(env, my_process(env, 3), 5)
@@ -39,8 +39,8 @@ def start_delayed(
     if delay <= 0:
         raise ValueError(f'delay(={delay}) must be > 0.')
 
-    def starter() -> Generator[Event, None, Process]:
-        yield env.timeout(delay)
+    async def starter() -> Generator[Event, None, Process]:
+        await env.timeout(delay)
         proc = env.process(generator)
         return proc
 
@@ -60,8 +60,8 @@ def subscribe_at(event: Event) -> None:
     assert env.active_process is not None
     subscriber = env.active_process
 
-    def signaller(signaller: Event, receiver: Process) -> ProcessGenerator:
-        result = yield signaller
+    async def signaller(signaller: Event, receiver: Process) -> ProcessGenerator:
+        result = await signaller
         if receiver.is_alive:
             receiver.interrupt((signaller, result))
 

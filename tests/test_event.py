@@ -12,15 +12,15 @@ import pytest
 def test_succeed(env):
     """Test for the Environment.event() helper function."""
 
-    def child(env, event):
-        value = yield event
+    async def child(env, event):
+        value = await event
         assert value == 'ohai'
         assert env.now == 5
 
-    def parent(env):
+    async def parent(env):
         event = env.event()
         env.process(child(env, event))
-        yield env.timeout(5)
+        await env.timeout(5)
         event.succeed('ohai')
 
     env.process(parent(env))
@@ -30,15 +30,15 @@ def test_succeed(env):
 def test_fail(env):
     """Test for the Environment.event() helper function."""
 
-    def child(env, event):
+    async def child(env, event):
         with pytest.raises(ValueError, match='ohai'):
-            yield event
+            await event
         assert env.now == 5
 
-    def parent(env):
+    async def parent(env):
         event = env.event()
         env.process(child(env, event))
-        yield env.timeout(5)
+        await env.timeout(5)
         event.fail(ValueError('ohai'))
 
     env.process(parent(env))
@@ -46,9 +46,9 @@ def test_fail(env):
 
 
 def test_names(env):
-    def pem():
+    async def pem():
         return
-        yield
+        await env.timeout(0)
 
     assert re.match(r'<Event\(\) object at 0x.*>', str(env.event()))
 
@@ -85,8 +85,8 @@ def test_unavailable_value(env):
 
 
 def test_triggered(env):
-    def pem(env, event):
-        value = yield event
+    async def pem(env, event):
+        value = await event
         return value
 
     event = env.event()

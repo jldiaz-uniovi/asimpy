@@ -213,6 +213,12 @@ class Event:
         return Condition(self.env, Condition.any_events, [self, other])
 
 
+    def __await__(self) -> Any:
+        """Allow the event to be used in an ``await`` expression."""
+        result = yield self
+        return result
+
+
 EventType = TypeVar('EventType', bound=Event)
 EventCallback = Callable[[EventType], None]
 EventCallbacks = List[EventCallback]
@@ -315,38 +321,38 @@ ProcessGenerator = Generator[Event, Any, Any]
 
 
 class Process(Event):
-    """Process an event yielding generator.
+    """Process an event awaiting coroutine.
 
-    A generator (also known as a coroutine) can suspend its execution by
-    yielding an event. ``Process`` will take care of resuming the generator
+    A coroutine can suspend its execution by awaiting an event.
+    ``Process`` will take care of resuming the coroutine
     with the value of that event once it has happened. The exception of failed
-    events is thrown into the generator.
+    events is thrown into the coroutine.
 
-    ``Process`` itself is an event, too. It is triggered, once the generator
+    ``Process`` itself is an event, too. It is triggered, once the coroutine
     returns or raises an exception. The value of the process is the return
-    value of the generator or the exception, respectively.
+    value of the coroutine or the exception, respectively.
 
     Processes can be interrupted during their execution by :meth:`interrupt`.
 
     """
 
-    def __init__(self, env: Environment, generator: ProcessGenerator):
-        if not hasattr(generator, 'throw'):
+    def __init__(self, env: Environment, coroutine: ProcessGenerator):
+        if not hasattr(coroutine, 'throw'):
             # Implementation note: Python implementations differ in the
-            # generator types they provide. Cython adds its own generator type
+            # coroutine types they provide. Cython adds its own coroutine type
             # in addition to the CPython type, which renders a type check
             # impractical. To work around this issue, we check for attribute
             # name instead of type and optimistically assume that all objects
             # with a ``throw`` attribute are generators.
             # Remove this workaround if it causes issues in production!
-            raise ValueError(f'{generator} is not a generator.')
+            raise ValueError(f'{coroutine} is not a coroutine.')
 
         # NOTE: The following initialization code is inlined from
         # Event.__init__() for performance reasons.
         self.env = env
         self.callbacks: EventCallbacks = []
 
-        self._generator = generator
+        self._coroutine = coroutine
 
         # Schedule the start of the execution of the process.
         self._target: Event = Initialize(env, self)
@@ -368,7 +374,7 @@ class Process(Event):
     @property
     def name(self) -> str:
         """Name of the function used to start the process."""
-        return self._generator.__name__  # type: ignore
+        return self._coroutine.__name__  # type: ignore
 
     @property
     def is_alive(self) -> bool:
@@ -396,7 +402,7 @@ class Process(Event):
             # Get next event from process
             try:
                 if event._ok:
-                    event = self._generator.send(event._value)
+                    event = self._coroutine.send(event._value)
                 else:
                     # The process has no choice but to handle the failed event
                     # (or fail itself).
@@ -407,7 +413,7 @@ class Process(Event):
                     # processes.
                     exc = type(event._value)(*event._value.args)
                     exc.__cause__ = event._value
-                    event = self._generator.throw(exc)
+                    event = self._coroutine.throw(exc)
             except StopIteration as e:
                 # Process has terminated.
                 event = None  # type: ignore
@@ -440,8 +446,8 @@ class Process(Event):
                 if hasattr(event, 'callbacks'):
                     raise
 
-                msg = f'Invalid yield value "{event}"'
-                descr = _describe_frame(self._generator.gi_frame)
+                msg = f'Invalid awaited "{event}"'
+                descr = _describe_frame(self._coroutine.cr_frame)
                 raise RuntimeError(f'\n{descr}{msg}') from None
 
         self._target = event

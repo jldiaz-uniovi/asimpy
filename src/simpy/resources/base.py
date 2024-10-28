@@ -41,7 +41,7 @@ class Put(Event, ContextManager['Put'], Generic[ResourceType]):
     .. code-block:: python
 
         with res.put(item) as request:
-            yield request
+            await request
 
     """
 
@@ -92,7 +92,7 @@ class Get(Event, ContextManager['Get'], Generic[ResourceType]):
     .. code-block:: python
 
         with res.get() as request:
-            item = yield request
+            item = await request
 
     """
 

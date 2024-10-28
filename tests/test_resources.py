@@ -21,12 +21,12 @@ def test_resource(env, log):
 
     """
 
-    def pem(env, name, resource, log):
+    async def pem(env, name, resource, log):
         req = resource.request()
-        yield req
+        await req
         assert resource.count == 1
 
-        yield env.timeout(1)
+        await env.timeout(1)
         resource.release(req)
 
         log.append((name, env.now))
@@ -50,10 +50,10 @@ def test_resource_context_manager(env, log):
     """The event that ``Resource.request()`` returns can be used as
     Context Manager."""
 
-    def pem(env, name, resource, log):
+    async def pem(env, name, resource, log):
         with resource.request() as request:
-            yield request
-            yield env.timeout(1)
+            await request
+            await env.timeout(1)
 
         log.append((name, env.now))
 
@@ -66,11 +66,11 @@ def test_resource_context_manager(env, log):
 
 
 def test_resource_slots(env, log):
-    def pem(env, name, resource, log):
+    async def pem(env, name, resource, log):
         with resource.request() as req:
-            yield req
+            await req
             log.append((name, env.now))
-            yield env.timeout(1)
+            await env.timeout(1)
 
     resource = simpy.Resource(env, capacity=3)
     for i in range(9):
@@ -94,25 +94,25 @@ def test_resource_continue_after_interrupt(env):
     """A process may be interrupted while waiting for a resource but
     should be able to continue waiting afterwards."""
 
-    def pem(env, res):
+    async def pem(env, res):
         with res.request() as req:
-            yield req
-            yield env.timeout(1)
+            await req
+            await env.timeout(1)
 
-    def victim(env, res):
+    async def victim(env, res):
         evt = res.request()
         try:
-            yield evt
+            await evt
             pytest.fail('Should not have gotten the resource.')
         except simpy.Interrupt:
-            yield evt
+            await evt
             res.release(evt)
             assert env.now == 1
 
-    def interruptor(proc):
+    async def interruptor(proc):
         proc.interrupt()
         return 0
-        yield
+        # await
 
     res = simpy.Resource(env, 1)
     env.process(pem(env, res))
@@ -125,25 +125,25 @@ def test_resource_release_after_interrupt(env):
     """A process needs to release a resource, even if it was interrupted
     and does not continue to wait for it."""
 
-    def blocker(env, res):
+    async def blocker(env, res):
         with res.request() as req:
-            yield req
-            yield env.timeout(1)
+            await req
+            await env.timeout(1)
 
-    def victim(env, res):
+    async def victim(env, res):
         evt = res.request()
         try:
-            yield evt
+            await evt
             pytest.fail('Should not have gotten the resource.')
         except simpy.Interrupt:
             # Don't wait for the resource
             res.release(evt)
             assert env.now == 0
 
-    def interruptor(proc):
+    async def interruptor(proc):
         proc.interrupt()
         return 0
-        yield
+        # await
 
     res = simpy.Resource(env, 1)
     env.process(blocker(env, res))
@@ -156,22 +156,22 @@ def test_resource_immediate_requests(env):
     """A process must not acquire a resource if it releases it and immediately
     requests it again while there are already other requesting processes."""
 
-    def child(env, res):
+    async def child(env, res):
         result = []
         for _ in range(3):
             with res.request() as req:
-                yield req
+                await req
                 result.append(env.now)
-                yield env.timeout(1)
+                await env.timeout(1)
         return result
 
-    def parent(env):
+    async def parent(env):
         res = simpy.Resource(env, 1)
         child_a = env.process(child(env, res))
         child_b = env.process(child(env, res))
 
-        a_acquire_times = yield child_a
-        b_acquire_times = yield child_b
+        a_acquire_times = await child_a
+        b_acquire_times = await child_b
 
         assert a_acquire_times == [0, 2, 4]
         assert b_acquire_times == [1, 3, 5]
@@ -183,10 +183,10 @@ def test_resource_immediate_requests(env):
 def test_resource_cm_exception(env, log):
     """Resource with context manager receives an exception."""
 
-    def process(env, resource, log, raise_):
+    async def process(env, resource, log, raise_):
         with resource.request() as req:
-            yield req
-            yield env.timeout(1)
+            await req
+            await env.timeout(1)
             log.append(env.now)
             if raise_:
                 with pytest.raises(ValueError, match='Foo'):
@@ -203,9 +203,9 @@ def test_resource_cm_exception(env, log):
 
 
 def test_resource_with_condition(env):
-    def process(env, resource):
+    async def process(env, resource):
         with resource.request() as res_event:
-            result = yield res_event | env.timeout(1)
+            result = await (res_event | env.timeout(1))
             assert res_event in result
 
     resource = simpy.Resource(env, 1)
@@ -214,12 +214,12 @@ def test_resource_with_condition(env):
 
 
 def test_resource_with_priority_queue(env):
-    def process(env, delay, resource, priority, res_time):
-        yield env.timeout(delay)
+    async def process(env, delay, resource, priority, res_time):
+        await env.timeout(delay)
         req = resource.request(priority=priority)
-        yield req
+        await req
         assert env.now == res_time
-        yield env.timeout(5)
+        await env.timeout(5)
         resource.release(req)
 
     resource = simpy.PriorityResource(env, capacity=1)
@@ -236,7 +236,7 @@ def test_sorted_queue_maxlen(env):
     resource = simpy.PriorityResource(env, capacity=1)
     resource.put_queue.maxlen = 1  # pyright: ignore
 
-    def process(env, resource):
+    async def process(env, resource):
         # The first request immediately triggered and does not enter the queue.
         resource.request(priority=1)
         # The second request is enqueued.
@@ -244,17 +244,17 @@ def test_sorted_queue_maxlen(env):
         with pytest.raises(RuntimeError, match='Cannot append event. Queue is full.'):
             # The third request will now fail.
             resource.request(priority=1)
-        yield env.timeout(0)
+        await env.timeout(0)
 
     env.process(process(env, resource))
     env.run()
 
 
 def test_get_users(env):
-    def process(env, resource):
+    async def process(env, resource):
         with resource.request() as req:
-            yield req
-            yield env.timeout(1)
+            await req
+            await env.timeout(1)
 
     resource = simpy.Resource(env, 1)
     procs = [env.process(process(env, resource)) for _ in range(3)]
@@ -275,17 +275,17 @@ def test_preemptive_resource(env):
     processes. Note that higher priorities are indicated by a lower number
     value."""
 
-    def proc_a(_, resource, prio):
+    async def proc_a(_, resource, prio):
         try:
             with resource.request(priority=prio) as req:
-                yield req
+                await req
                 pytest.fail('Should have received an interrupt/preemption.')
         except simpy.Interrupt:
             pass
 
-    def proc_b(_, resource, prio):
+    async def proc_b(_, resource, prio):
         with resource.request(priority=prio) as req:
-            yield req
+            await req
 
     resource = simpy.PreemptiveResource(env, 1)
     env.process(proc_a(env, resource, 1))
@@ -295,19 +295,19 @@ def test_preemptive_resource(env):
 
 
 def test_preemptive_resource_timeout_0(env):
-    def proc_a(env, resource, prio):
+    async def proc_a(env, resource, prio):
         with resource.request(priority=prio) as req:
             try:
-                yield req
-                yield env.timeout(1)
+                await req
+                await env.timeout(1)
                 pytest.fail('Should have received an interrupt/preemption.')
             except simpy.Interrupt:
                 pass
-        yield env.event()
+        await env.event()
 
-    def proc_b(_, resource, prio):
+    async def proc_b(_, resource, prio):
         with resource.request(priority=prio) as req:
-            yield req
+            await req
 
     resource = simpy.PreemptiveResource(env, 1)
     env.process(proc_a(env, resource, 1))
@@ -317,12 +317,12 @@ def test_preemptive_resource_timeout_0(env):
 
 
 def test_mixed_preemption(env, log):
-    def p(id, env, res, delay, prio, preempt, log):
-        yield env.timeout(delay)
+    async def p(id, env, res, delay, prio, preempt, log):
+        await env.timeout(delay)
         with res.request(priority=prio, preempt=preempt) as req:
             try:
-                yield req
-                yield env.timeout(2)
+                await req
+                await env.timeout(2)
                 log.append((env.now, id))
             except simpy.Interrupt as ir:
                 assert ir is not None  # noqa: PT017
@@ -353,26 +353,26 @@ def test_mixed_preemption(env, log):
 
 
 def test_nested_preemption(env, log):
-    def process(id, env, res, delay, prio, preempt, log):
-        yield env.timeout(delay)
+    async def process(id, env, res, delay, prio, preempt, log):
+        await env.timeout(delay)
         with res.request(priority=prio, preempt=preempt) as req:
             try:
-                yield req
-                yield env.timeout(5)
+                await req
+                await env.timeout(5)
                 log.append((env.now, id))
             except simpy.Interrupt as ir:
                 assert isinstance(ir.cause, Preempted)  # noqa: PT017
                 log.append((env.now, id, (ir.cause.by, ir.cause.usage_since)))
 
-    def process2(id, env, res0, res1, delay, prio, preempt, log):
-        yield env.timeout(delay)
+    async def process2(id, env, res0, res1, delay, prio, preempt, log):
+        await env.timeout(delay)
         with res0.request(priority=prio, preempt=preempt) as req0:
             try:
-                yield req0
+                await req0
                 with res1.request(priority=prio, preempt=preempt) as req1:
                     try:
-                        yield req1
-                        yield env.timeout(5)
+                        await req1
+                        await env.timeout(5)
                         log.append((env.now, id))
                     except simpy.Interrupt as ir:
                         assert isinstance(ir.cause, Preempted)  # noqa: PT017
@@ -430,19 +430,19 @@ def test_container(env, log):
 
     """
 
-    def putter(env, buf, log):
-        yield env.timeout(1)
+    async def putter(env, buf, log):
+        await env.timeout(1)
         while True:
-            yield buf.put(2)
+            await buf.put(2)
             log.append(('p', env.now))
-            yield env.timeout(1)
+            await env.timeout(1)
 
-    def getter(env, buf, log):
-        yield buf.get(1)
+    async def getter(env, buf, log):
+        await buf.get(1)
         log.append(('g', env.now))
 
-        yield env.timeout(1)
-        yield buf.get(1)
+        await env.timeout(1)
+        await buf.get(1)
         log.append(('g', env.now))
 
     buf = simpy.Container(env, init=0, capacity=2)
@@ -454,10 +454,10 @@ def test_container(env, log):
 
 
 def test_container_get_queued(env):
-    def proc(env, wait, container, what):
-        yield env.timeout(wait)
+    async def proc(env, wait, container, what):
+        await env.timeout(wait)
         with getattr(container, what)(1) as req:
-            yield req
+            await req
 
     container = simpy.Container(env, 1)
     p0 = env.process(proc(env, 0, container, 'get'))
@@ -520,11 +520,11 @@ def test_store(env):
 
     """
 
-    def putter(_, store, item):
-        yield store.put(item)
+    async def putter(_, store, item):
+        await store.put(item)
 
-    def getter(_, store, orig_item):
-        item = yield store.get()
+    async def getter(_, store, orig_item):
+        item = await store.get()
         assert item is orig_item
 
     store = simpy.Store(env, capacity=2)
@@ -566,9 +566,9 @@ def test_store_capacity(env):
 def test_store_cancel(env):
     store = simpy.Store(env, capacity=1)
 
-    def acquire_implicit_cancel():
+    async def acquire_implicit_cancel():
         with store.get():
-            yield env.timeout(1)
+            await env.timeout(1)
             # implicit cancel() when exiting with-block
 
     env.process(acquire_implicit_cancel())
@@ -579,9 +579,9 @@ def test_priority_store_item_priority(env):
     pstore = simpy.PriorityStore(env, 3)
     log = []
 
-    def getter(wait):
-        yield env.timeout(wait)
-        item = yield pstore.get()
+    async def getter(wait):
+        await env.timeout(wait)
+        item = await pstore.get()
         log.append(item)
 
     # Do not specify priority; the items themselves will be compared to
@@ -598,9 +598,9 @@ def test_priority_store_stable_order(env):
     pstore = simpy.PriorityStore(env, 3)
     log = []
 
-    def getter(wait):
-        yield env.timeout(wait)
-        _, item = yield pstore.get()
+    async def getter(wait):
+        await env.timeout(wait)
+        _, item = await pstore.get()
         log.append(item)
 
     items = [object() for _ in range(3)]
@@ -618,13 +618,13 @@ def test_priority_store_stable_order(env):
 
 
 def test_filter_store(env):
-    def pem(env):
+    async def pem(env):
         store = simpy.FilterStore(env, capacity=2)
 
         get_event = store.get(lambda item: item == 'b')
-        yield store.put('a')
+        await store.put('a')
         assert not get_event.triggered
-        yield store.put('b')
+        await store.put('b')
         assert get_event.triggered
 
     env.process(pem(env))
@@ -639,23 +639,23 @@ def test_filter_store_get_after_mismatch(env):
 
     """
 
-    def putter(env, store):
+    async def putter(env, store):
         # The order of putting 'spam' before 'eggs' is important here.
-        yield store.put('spam')
-        yield env.timeout(1)
-        yield store.put('eggs')
+        await store.put('spam')
+        await env.timeout(1)
+        await store.put('eggs')
 
-    def getter(store):
+    async def getter(store):
         # The order of requesting 'eggs' before 'spam' is important here.
         eggs = store.get(lambda i: i == 'eggs')
         spam = store.get(lambda i: i == 'spam')
 
-        ret = yield spam | eggs
+        ret = await (spam | eggs)
         assert spam in ret
         assert eggs not in ret
         assert env.now == 0
 
-        yield eggs
+        await eggs
         assert env.now == 1
 
     store = simpy.FilterStore(env, capacity=2)
@@ -676,10 +676,10 @@ def test_filter_calls_best_case(env):
     store = simpy.FilterStore(env)
     store.items = [1, 2, 3]
 
-    def getter(store):
-        log.append(f'get {yield store.get(log_filter)}')
-        log.append(f'get {yield store.get(log_filter)}')
-        log.append(f'get {yield store.get(log_filter)}')
+    async def getter(store):
+        log.append(f'get {await store.get(log_filter)}')
+        log.append(f'get {await store.get(log_filter)}')
+        log.append(f'get {await store.get(log_filter)}')
 
     env.process(getter(store))
     env.run()
@@ -694,17 +694,17 @@ def test_filter_calls_worst_case(env):
     log = []
     store = simpy.FilterStore(env)
 
-    def putter(store):
+    async def putter(store):
         for i in range(4):
             log.append(f'put {i}')
-            yield store.put(i)
+            await store.put(i)
 
     def log_filter(item):
         log.append(f'check {item}')
         return item >= 3
 
-    def getter(store):
-        log.append(f'get {yield store.get(log_filter)}')
+    async def getter(store):
+        log.append(f'get {await store.get(log_filter)}')
 
     env.process(getter(store))
     env.process(putter(store))

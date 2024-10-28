@@ -28,17 +28,17 @@ def test_timeout_init(env, benchmark):
 
 @pytest.mark.benchmark(group='frequent')
 def test_process_init(env, benchmark):
-    def g():
-        yield env.timeout(1)
+    async def g():
+        await env.timeout(1)
 
     benchmark(env.process, g())
 
 
 @pytest.mark.benchmark(group='frequent')
 def test_environment_step(env, benchmark):
-    def g(env):
+    async def g(env):
         while True:
-            yield env.timeout(1)
+            await env.timeout(1)
 
     env.process(g(env))
     benchmark(env.step)
@@ -46,8 +46,8 @@ def test_environment_step(env, benchmark):
 
 @pytest.mark.benchmark(group='targeted')
 def test_condition_events(env, benchmark):
-    def cond_proc(env):
-        yield env.timeout(0) & (env.timeout(2) | env.timeout(1))
+    async def cond_proc(env):
+        await (env.timeout(0) & (env.timeout(2) | env.timeout(1)))
 
     def sim():
         for _ in range(20):

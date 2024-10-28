@@ -10,10 +10,10 @@ import pytest
 def test_discrete_time_steps(env, log):
     """envple envulation with discrete time steps."""
 
-    def pem(env, log):
+    async def pem(env, log):
         while True:
             log.append(env.now)
-            yield env.timeout(delay=1)
+            await env.timeout(delay=1)
 
     env.process(pem(env, log))
     env.run(until=3)
@@ -24,8 +24,8 @@ def test_discrete_time_steps(env, log):
 def test_negative_timeout(env):
     """Don't allow negative timeout times."""
 
-    def pem(env):
-        yield env.timeout(-1)
+    async def pem(env):
+        await env.timeout(-1)
 
     env.process(pem(env))
     with pytest.raises(ValueError, match='Negative delay'):
@@ -34,15 +34,15 @@ def test_negative_timeout(env):
 
 def test_timeout_value(env):
     """You can pass an additional *value* to *timeout* which will be
-    directly yielded back into the PEM. This is useful to implement some
+    directly awaited back into the PEM. This is useful to implement some
     kinds of resources or other additions.
 
     See :class:`envpy.resources.Store` for an example.
 
     """
 
-    def pem(env):
-        val = yield env.timeout(1, 'ohai')
+    async def pem(env):
+        val = await env.timeout(1, 'ohai')
         assert val == 'ohai'
 
     env.process(pem(env))
@@ -50,8 +50,8 @@ def test_timeout_value(env):
 
 
 def test_shared_timeout(env, log):
-    def child(env, timeout, id, log):
-        yield timeout
+    async def child(env, timeout, id, log):
+        await timeout
         log.append((id, env.now))
 
     timeout = env.timeout(1)
@@ -63,15 +63,15 @@ def test_shared_timeout(env, log):
 
 
 def test_triggered_timeout(env):
-    def process(env):
-        def child(env, event):
-            value = yield event
+    async def process(env):
+        async def child(env, event):
+            value = await event
             return value
 
         event = env.timeout(1, 'i was already done')
         # Start the child after the timeout has already happened.
-        yield env.timeout(2)
-        value = yield env.process(child(env, event))
+        await env.timeout(2)
+        value = await env.process(child(env, event))
         assert value == 'i was already done'
 
     env.run(env.process(process(env)))

@@ -17,13 +17,13 @@ def test_error_forwarding(env):
 
     """
 
-    def child(env):
+    async def child(env):
         raise ValueError('Onoes!')
-        yield env.timeout(1)
+        await env.timeout(1)
 
-    def parent(env):
+    async def parent(env):
         with pytest.raises(ValueError, match='Onoes!'):
-            yield env.process(child(env))
+            await env.process(child(env))
 
     env.process(parent(env))
     env.run()
@@ -35,14 +35,14 @@ def test_no_parent_process(env):
 
     """
 
-    def child(env):
+    async def child(env):
         raise ValueError('Onoes!')
-        yield env.timeout(1)
+        await env.timeout(1)
 
-    def parent(env):
+    async def parent(env):
         try:
             env.process(child(env))
-            yield env.timeout(1)
+            await env.timeout(1)
         except Exception as err:
             pytest.fail(f'There should be no error ({err}).')
 
@@ -52,41 +52,41 @@ def test_no_parent_process(env):
 
 
 def test_crashing_child_traceback(env):
-    def panic(env):
-        yield env.timeout(1)
+    async def panic(env):
+        await env.timeout(1)
         raise RuntimeError('Oh noes, roflcopter incoming... BOOM!')
 
-    def root(env):
+    async def root(env):
         try:
-            yield env.process(panic(env))
+            await env.process(panic(env))
             pytest.fail("Hey, where's the roflcopter?")
         except RuntimeError:
             # The current frame must be visible in the stacktrace.
             stacktrace = traceback.format_exc()
-            assert 'yield env.process(panic(env))' in stacktrace
+            assert 'await env.process(panic(env))' in stacktrace
             assert "raise RuntimeError('Oh noes," in stacktrace
 
     env.process(root(env))
     env.run()
 
 
-def test_exception_chaining(env):
+async def test_exception_chaining(env):
     """Unhandled exceptions pass through the entire event stack. This must be
     visible in the stacktrace of the exception.
 
     """
 
-    def child(env):
-        yield env.timeout(1)
+    async def child(env):
+        await env.timeout(1)
         raise RuntimeError('foo')
 
-    def parent(env):
+    async def parent(env):
         child_proc = env.process(child(env))
-        yield child_proc
+        await child_proc
 
-    def grandparent(env):
+    async def grandparent(env):
         parent_proc = env.process(parent(env))
-        yield parent_proc
+        await parent_proc
 
     env.process(grandparent(env))
     try:
@@ -108,14 +108,14 @@ def test_exception_chaining(env):
 
         Traceback (most recent call last):
           File "{path}tests/test_exceptions.py", line {line}, in parent
-            yield child_proc
+            await child_proc
         RuntimeError: foo
 
         The above exception was the direct cause of the following exception:
 
         Traceback (most recent call last):
           File "{path}tests/test_exceptions.py", line {line}, in grandparent
-            yield parent_proc
+            await parent_proc
         RuntimeError: foo
 
         The above exception was the direct cause of the following exception:
@@ -142,15 +142,31 @@ def test_exception_chaining(env):
 
 
 def test_invalid_event(env):
-    """Invalid yield values will cause the simulation to fail."""
+    """await on invalid event values will cause the simulation to fail."""
 
-    def root(_):
-        yield None
+    class Bad:  # Dummy class which is  awaitable but not an event
+        def __await__(self):
+            return (yield self)
+        def __repr__(self):
+            return "Bad"
+
+    async def root(_):
+        await Bad()
 
     env.process(root(env))
-    with pytest.raises(RuntimeError, match='Invalid yield value "None"'):
+    with pytest.raises(RuntimeError, match='Invalid awaited "Bad"'):
         env.run()
 
+
+def test_invalid_awaitable(env):
+    """await on non-awaitable values will cause the simulation to fail."""
+
+    async def root(_):
+        await None
+
+    env.process(root(env))
+    with pytest.raises(TypeError, match="object NoneType can't be used in 'await' expression"):
+        env.run()
 
 def test_exception_handling(env):
     """If failed events are not defused (which is the default) the simulation
@@ -180,9 +196,9 @@ def test_callback_exception_handling(env):
 def test_process_exception_handling(env):
     """Processes can't ignore failed events and auto-handle exceptions."""
 
-    def pem(_, event):
+    async def pem(_, event):
         try:
-            yield event
+            await event
             pytest.fail('Hey, the event should fail!')
         except RuntimeError:
             pass
@@ -204,16 +220,16 @@ def test_process_exception_chaining(env):
     See https://bitbucket.org/simpy/simpy/issue/60 for more details."""
     import traceback
 
-    def process_a(event):
+    async def process_a(event):
         try:
-            yield event
+            await event
         except RuntimeError:
             stacktrace = traceback.format_exc()
             assert 'process_b' not in stacktrace
 
-    def process_b(event):
+    async def process_b(event):
         try:
-            yield event
+            await event
         except RuntimeError:
             stacktrace = traceback.format_exc()
             assert 'process_a' not in stacktrace
@@ -230,11 +246,11 @@ def test_process_exception_chaining(env):
 def test_sys_excepthook(env):
     """Check that the default exception hook reports exception chains."""
 
-    def process_a(event):
-        yield event
+    async def process_a(event):
+        await event
 
-    def process_b(event):
-        yield event
+    async def process_b(event):
+        await event
 
     event = env.event()
     event.fail(RuntimeError('foo'))

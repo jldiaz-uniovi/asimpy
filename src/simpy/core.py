@@ -142,7 +142,7 @@ class Environment:
         def event(self) -> Event:
             """Return a new :class:`~simpy.events.Event` instance.
 
-            Yielding this event suspends a process until another process
+            Awaiting this event suspends a process until another process
             triggers the event.
             """
             return Event(self)
