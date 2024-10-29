@@ -21,7 +21,7 @@ from typing import (
     Any,
     Callable,
     Dict,
-    Generator,
+    Coroutine,
     Iterable,
     Iterator,
     List,
@@ -317,7 +317,7 @@ class Interruption(Event):
         self.process._resume(self)
 
 
-ProcessGenerator = Generator[Event, Any, Any]
+ProcessCoroutine = Coroutine[Event, Any, Any]
 
 
 class Process(Event):
@@ -336,7 +336,7 @@ class Process(Event):
 
     """
 
-    def __init__(self, env: Environment, coroutine: ProcessGenerator):
+    def __init__(self, env: Environment, coroutine: ProcessCoroutine):
         if not hasattr(coroutine, 'throw'):
             # Implementation note: Python implementations differ in the
             # coroutine types they provide. Cython adds its own coroutine type
@@ -644,8 +644,10 @@ class AnyOf(Condition):
         super().__init__(env, Condition.any_events, events)
 
 
-def _describe_frame(frame: FrameType) -> str:
+def _describe_frame(frame: FrameType|None) -> str:
     """Print filename, line number and function name of a stack frame."""
+    if frame is None:
+        return 'No stack frame information available.\n'
     filename, name = frame.f_code.co_filename, frame.f_code.co_name
     lineno = frame.f_lineno
 

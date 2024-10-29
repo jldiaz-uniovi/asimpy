@@ -29,7 +29,7 @@ from simpy.events import (
     Event,
     EventPriority,
     Process,
-    ProcessGenerator,
+    ProcessCoroutine,
     Timeout,
 )
 
@@ -129,7 +129,7 @@ class Environment:
         # magic and are thus a useful reference for SimPy users as well as for
         # static type checking.
 
-        def process(self, generator: ProcessGenerator) -> Process:
+        def process(self, generator: ProcessCoroutine) -> Process:
             """Create a new :class:`~simpy.events.Process` instance for
             *generator*."""
             return Process(self, generator)

@@ -6,14 +6,15 @@ A collection of utility functions:
 
 """
 
-from typing import Generator
+from typing import Coroutine
+from functools import wraps
 
 from simpy.core import Environment, SimTime
-from simpy.events import Event, Process, ProcessGenerator
+from simpy.events import Event, Process, ProcessCoroutine
 
 
 def start_delayed(
-    env: Environment, generator: ProcessGenerator, delay: SimTime
+    env: Environment, coroutine: ProcessCoroutine, delay: SimTime
 ) -> Process:
     """Return a helper process that starts another process for *generator*
     after a certain *delay*.
@@ -39,12 +40,22 @@ def start_delayed(
     if delay <= 0:
         raise ValueError(f'delay(={delay}) must be > 0.')
 
-    async def starter() -> Generator[Event, None, Process]:
+    async def starter() -> Process:
         await env.timeout(delay)
-        proc = env.process(generator)
+        proc = env.process(coroutine)
         return proc
 
     return env.process(starter())
+
+# Same idea, but as decorator
+def delay_start(delay: SimTime):
+    def wrapper(f):
+        @wraps(f)
+        async def wait_then_start(env: Environment, *args, **kwargs):
+            await env.timeout(delay)
+            return await f(env, *args, **kwargs)
+        return wait_then_start
+    return wrapper
 
 
 def subscribe_at(event: Event) -> None:
@@ -60,7 +71,7 @@ def subscribe_at(event: Event) -> None:
     assert env.active_process is not None
     subscriber = env.active_process
 
-    async def signaller(signaller: Event, receiver: Process) -> ProcessGenerator:
+    async def signaller(signaller: Event, receiver: Process) -> None:
         result = await signaller
         if receiver.is_alive:
             receiver.interrupt((signaller, result))
