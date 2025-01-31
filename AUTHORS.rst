@@ -20,3 +20,5 @@ We’d also like to thank:
 - Larissa Reis
 - Peter Grayson
 - Cristian Klein
+
+In 2024 JL Diaz changed the programming model from generators (yield) to async/await.

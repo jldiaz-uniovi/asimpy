@@ -1,6 +1,13 @@
 Changelog for SimPy
 ===================
 
+asimpy 4.1.1 - 2025-02-01
+-------------------------
+
+First version of asimpy, which is a fork of SimPy 4.1.1 with the 
+programming model changed from generators (yield) to async/await.
+
+
 4.1.1 - 2023-11-12
 ------------------
 
