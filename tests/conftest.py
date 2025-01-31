@@ -1,6 +1,6 @@
 import pytest
 
-import simpy
+import asimpy
 
 
 @pytest.fixture
@@ -10,4 +10,4 @@ def log():
 
 @pytest.fixture
 def env():
-    return simpy.Environment()
+    return asimpy.Environment()

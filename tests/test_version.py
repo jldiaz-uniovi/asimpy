@@ -1,10 +1,10 @@
 """
-Ensure simpy.__version__ is populated.
+Ensure asimpy.__version__ is populated.
 
 """
 
-import simpy
+import asimpy
 
 
-def test_simpy_version():
-    assert simpy.__version__.startswith('5.')
+def test_asimpy_version():
+    assert asimpy.__version__.startswith('4.1')

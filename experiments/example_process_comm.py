@@ -7,7 +7,7 @@ Covers:
 
 Scenario:
   This example shows how to interconnect simulation model elements
-  together using :class:`~simpy.resources.store.Store` for one-to-one,
+  together using :class:`~asimpy.resources.store.Store` for one-to-one,
   and many-to-one asynchronous processes. For one-to-many a simple
   BroadCastPipe class is constructed from Store.
 
@@ -30,9 +30,9 @@ Example By:
 
 import random
 
-import simpy
-import simpy.core
-from simpy_tracing import activate_tracing
+import asimpy
+import asimpy.core
+from asimpy_tracing import activate_tracing
 
 RANDOM_SEED = 42
 SIM_TIME = 100
@@ -46,12 +46,12 @@ class BroadcastPipe:
     buffering to the consuming processes.
 
     The parameters are used to create a new
-    :class:`~simpy.resources.store.Store` instance each time
+    :class:`~asimpy.resources.store.Store` instance each time
     :meth:`get_output_conn()` is called.
 
     """
 
-    def __init__(self, env, capacity=simpy.core.Infinity):
+    def __init__(self, env, capacity=asimpy.core.Infinity):
         self.env = env
         self.capacity = capacity
         self.pipes = []
@@ -66,10 +66,10 @@ class BroadcastPipe:
     def get_output_conn(self):
         """Get a new output connection for this broadcast pipe.
 
-        The return value is a :class:`~simpy.resources.store.Store`.
+        The return value is a :class:`~asimpy.resources.store.Store`.
 
         """
-        pipe = simpy.Store(self.env, capacity=self.capacity)
+        pipe = asimpy.Store(self.env, capacity=self.capacity)
         self.pipes.append(pipe)
         return pipe
 
@@ -118,10 +118,10 @@ async def message_consumer(name, env, in_pipe):
 # Setup and start the simulation
 print('Process communication')
 random.seed(RANDOM_SEED)
-env = simpy.Environment()
+env = asimpy.Environment()
 
 # For one-to-one or many-to-one type pipes, use Store
-pipe = simpy.Store(env)
+pipe = asimpy.Store(env)
 env.process(message_generator('Generator A', env, pipe))
 env.process(message_consumer('Consumer A', env, pipe))
 
@@ -132,7 +132,7 @@ quit()
 
 # For one-to many use BroadcastPipe
 # (Note: could also be used for one-to-one,many-to-one or many-to-many)
-env = simpy.Environment()
+env = asimpy.Environment()
 bc_pipe = BroadcastPipe(env)
 
 env.process(message_generator('Generator A', env, bc_pipe))

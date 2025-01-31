@@ -2,15 +2,15 @@ from functools import  wraps
 from typing import Any
 import re
 from hashlib import sha1
-import simpy
-from simpy.events import NORMAL, URGENT
-from simpy.core import SimTime, StopSimulation
-import simpy.events
+import asimpy
+from asimpy.events import NORMAL, URGENT
+from asimpy.core import SimTime, StopSimulation
+import asimpy.events
 from rich.console import Console
 console = Console(force_terminal=True)
 print = console.print
 
-"""Monkeupatches simpy to print info when an event is scheduled or executed.
+"""Monkeupatches asimpy to print info when an event is scheduled or executed.
 
 When scheduled it prints:
 
@@ -55,8 +55,8 @@ def monitor_step(t, prio, eid, event):
     msg = re.sub(r' object at 0x([0-9a-f]+)', lambda m: f'_{mini_hash(m.group(1))}', msg)
     # remove "bound method"
     msg = re.sub(r'bound method ', '', msg)
-    # Remmove simpy submodules names and leave only the class name, 
-    # eg: <simpy.events.Event> is replaced by <Event>
+    # Remmove asimpy submodules names and leave only the class name, 
+    # eg: <asimpy.events.Event> is replaced by <Event>
     msg = re.sub(r"<(?:\w+\.)+(\w+)>", r"<\1>",  msg)    
     print(msg)
 
@@ -67,12 +67,12 @@ def monitor_schedule(event, prio=NORMAL, delay=0):
     print(msg)
 
 
-class Initialize(simpy.Event):
+class Initialize(asimpy.Event):
     # Simpy Initialize class does not store the process, so we modifiy it
     # to provide in the trace the name of the coroutine being started
-    def __init__(self, env: simpy.Environment, process: simpy.Process):
+    def __init__(self, env: asimpy.Environment, process: asimpy.Process):
         self.env = env
-        self.callbacks: simpy.EventCallbacks = [process._resume]
+        self.callbacks: asimpy.EventCallbacks = [process._resume]
         self._value: Any = None
         self._ok = True
         self.process = process
@@ -81,7 +81,7 @@ class Initialize(simpy.Event):
     def _desc(self):
         return f'{self.__class__.__name__}({self.process._coroutine.__name__})'
 
-simpy.events.Initialize = Initialize
+asimpy.events.Initialize = Initialize
 
 cases = {
     "step": (trace_step, monitor_step),
@@ -98,9 +98,9 @@ def activate_tracing(env, *what):
 
 # Utility class to generate a end of simulation event
 # which can be identified as such in the trace
-# (instead of the generic Event simpy uses for that)
-class SimulationEnd(simpy.Event):
-    def __init__(self, env: simpy.Environment, delay: SimTime):
+# (instead of the generic Event asimpy uses for that)
+class SimulationEnd(asimpy.Event):
+    def __init__(self, env: asimpy.Environment, delay: SimTime):
         super().__init__(env)
         self._value: Any = None
         self._ok = True

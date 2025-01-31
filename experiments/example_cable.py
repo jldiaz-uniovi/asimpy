@@ -1,6 +1,6 @@
-import simpy
+import asimpy
 from functools import wraps
-from simpy_tracing import activate_tracing, SimulationEnd
+from asimpy_tracing import activate_tracing, SimulationEnd
 
 
 SIM_DURATION = 100
@@ -11,7 +11,7 @@ class Cable:
     def __init__(self, env, delay):
         self.env = env
         self.delay = delay
-        self.store = simpy.Store(env)
+        self.store = asimpy.Store(env)
 
     async def latency(self, value):
         await self.env.timeout(self.delay)
@@ -42,7 +42,7 @@ async def receiver(env, cable):
 
 # Setup and start the simulation
 print('Event Latency')
-env = simpy.Environment()
+env = asimpy.Environment()
 
 
 # activate_tracing(env, "schedule", "step")

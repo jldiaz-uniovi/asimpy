@@ -1,5 +1,5 @@
 """
-General test for the `simpy.core.Environment`.
+General test for the `asimpy.core.Environment`.
 
 """
 

@@ -1,4 +1,4 @@
-import simpy
+import asimpy
 
 class Vm:
     def __init__(self, env):
@@ -12,7 +12,7 @@ class Vm:
         esperando = []
         for c in self.containers:
             esperando.append(self.env.process(c.start(self)))
-        await simpy.AllOf(self.env, esperando)
+        await asimpy.AllOf(self.env, esperando)
         print(f"VM ready for requests")
 
 
@@ -20,7 +20,7 @@ class Vm:
         esperando = []
         for c in self.containers:
             esperando.append(self.env.process(c.stop(self)))
-        await simpy.AllOf(self.env, esperando)
+        await asimpy.AllOf(self.env, esperando)
         print(f"VM stopped at {self.env.now}")
 
 class Container:
@@ -48,17 +48,17 @@ async def vm_manager(vms):
     esperando = []
     for vm in vms:
         esperando.append(env.process(vm.start(5)))
-    await simpy.AllOf(env, esperando)
+    await asimpy.AllOf(env, esperando)
     await env.timeout(10)
     esperando = []
     for vm in vms:
         esperando.append(env.process(vm.stop(5)))
-    await simpy.AllOf(env, esperando)
+    await asimpy.AllOf(env, esperando)
 
 
 
 
-env = simpy.Environment()
+env = asimpy.Environment()
 vm1 = Vm(env)
 c1 = Container(env, "ubuntu", 2)
 c2 = Container(env, "nginx", 1)

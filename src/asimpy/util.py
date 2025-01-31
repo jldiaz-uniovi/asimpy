@@ -9,8 +9,8 @@ A collection of utility functions:
 from typing import Coroutine
 from functools import wraps
 
-from simpy.core import Environment, SimTime
-from simpy.events import Event, Process, ProcessCoroutine
+from asimpy.core import Environment, SimTime
+from asimpy.events import Event, Process, ProcessCoroutine
 
 
 def start_delayed(
@@ -19,12 +19,12 @@ def start_delayed(
     """Return a helper process that starts another process for *generator*
     after a certain *delay*.
 
-    :meth:`~simpy.core.Environment.process()` starts a process at the current
+    :meth:`~asimpy.core.Environment.process()` starts a process at the current
     simulation time. This helper allows you to start a process after a delay of
     *delay* simulation time units::
 
-        >>> from simpy import Environment
-        >>> from simpy.util import start_delayed
+        >>> from asimpy import Environment
+        >>> from asimpy.util import start_delayed
         >>> def my_process(env, x):
         ...     print(f'{env.now}, {x}')
         ...     await env.timeout(1)
@@ -62,7 +62,7 @@ def subscribe_at(event: Event) -> None:
     """Register at the *event* to receive an interrupt when it occurs.
 
     The most common use case for this is to pass
-    a :class:`~simpy.events.Process` to get notified when it terminates.
+    a :class:`~asimpy.events.Process` to get notified when it terminates.
 
     Raise a :exc:`RuntimeError` if ``event`` has already occurred.
 

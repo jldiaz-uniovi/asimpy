@@ -1,4 +1,4 @@
-import simpy
+import asimpy
 
 class Inyector:
     def __init__(self, env, _id, periodo):
@@ -12,7 +12,7 @@ class Inyector:
             print(f'Inyector {self._id} inyectando en {self.env.now}')
             await self.env.timeout(self.periodo)
         
-env = simpy.Environment()
+env = asimpy.Environment()
 for _id, period in enumerate([3, 5, 7]):
     Inyector(env, _id, period)
 

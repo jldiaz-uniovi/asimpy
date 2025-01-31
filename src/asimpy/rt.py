@@ -5,7 +5,7 @@ with the real-time (aka *wall-clock time*).
 
 from time import monotonic, sleep
 
-from simpy.core import EmptySchedule, Environment, Infinity, SimTime
+from asimpy.core import EmptySchedule, Environment, Infinity, SimTime
 
 
 class RealtimeEnvironment(Environment):

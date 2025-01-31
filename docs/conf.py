@@ -50,7 +50,7 @@ copyright = f'2002–{datetime.datetime.now().year}, {", ".join(authors)}'  # no
 # built documents.
 #
 # The full version, including alpha/beta/rc tags.
-release: str = importlib.metadata.version('simpy')
+release: str = importlib.metadata.version('asimpy')
 # The short X.Y version.
 version: str = '.'.join(release.split('.')[:2])
 
@@ -218,7 +218,7 @@ latex_logo = '_static/simpy-logo-small.png'
 # One entry per manual page. List of tuples
 # (source start file, name, description, authors, manual section).
 man_pages = [
-    ('index', 'simpy', 'SimPy Documentation', [', '.join(authors)], 1),
+    ('index', 'asimpy', 'SimPy Documentation', [', '.join(authors)], 1),
 ]
 
 

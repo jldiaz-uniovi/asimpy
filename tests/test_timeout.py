@@ -1,5 +1,5 @@
 """
-Tests for ``simpy.events.Timeout``.
+Tests for ``asimpy.events.Timeout``.
 
 """
 

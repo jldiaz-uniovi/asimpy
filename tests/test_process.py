@@ -1,12 +1,12 @@
 """
-Tests for the ``simpy.events.Process``.
+Tests for the ``asimpy.events.Process``.
 
 """
 
 # Pytest gets the parameters "env" and "log" from the *conftest.py* file
 import pytest
 
-from simpy import Interrupt
+from asimpy import Interrupt
 
 
 def test_start_non_process(env):

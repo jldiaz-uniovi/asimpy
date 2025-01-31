@@ -1,5 +1,5 @@
 """
-Tests for ``simpy.events.Event``.
+Tests for ``asimpy.events.Event``.
 
 """
 

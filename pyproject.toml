@@ -6,8 +6,8 @@ requires = [
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "simpy"
-description = "Event discrete, process based simulation for Python."
+name = "asimpy"
+description = "Event discrete, async process based simulation for Python."
 readme = "README.rst"
 license = { text = "MIT" }
 requires-python = ">= 3.8"
@@ -26,9 +26,6 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: Implementation :: CPython",
@@ -38,10 +35,10 @@ classifiers = [
 dependencies = []
 dynamic = ["version"]
 
-[project.urls]
-Homepage = "https://simpy.readthedocs.io"
-Documentation = "https://simpy.readthedocs.io"
-"Source code" = "https://gitlab.com/team-simpy/simpy/"
+# [project.urls]
+# Homepage = "https://simpy.readthedocs.io"
+# Documentation = "https://simpy.readthedocs.io"
+# "Source code" = "https://gitlab.com/team-simpy/simpy/"
 
 [tool.setuptools]
 license-files = ["LICENSE.rst"]
@@ -51,7 +48,7 @@ license-files = ["LICENSE.rst"]
 [tool.mypy]
 pretty = true
 show_error_codes = true
-files = ["src/simpy"]
+files = ["src/asimpy"]
 
 [tool.pytest.ini_options]
 addopts = '''--doctest-glob="*.rst" -m "not benchmark"'''
@@ -59,7 +56,7 @@ addopts = '''--doctest-glob="*.rst" -m "not benchmark"'''
 [tool.coverage.run]
 branch = true
 include = [
-    "src/simpy/*",
+    "src/asimpy/*",
     "docs/*",
     "tests/*",
 ]

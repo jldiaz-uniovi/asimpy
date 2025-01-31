@@ -2,7 +2,7 @@
 Performance benchmark tests using the `pytest-benchmark` package.
 
 Benchmarks are divided into three groups: *frequent*, *targeted*, and
-*simulation*. The *frequent* group benchmarks various simpy functions expected
+*simulation*. The *frequent* group benchmarks various asimpy functions expected
 to be called frequently in normal simulations. The *targeted* group benchmarks
 singular behaviors run by the environment. The *simulation* group benchmarks
 complete simulations using processes and resources.
@@ -13,7 +13,7 @@ import random
 
 import pytest
 
-import simpy
+import asimpy
 
 
 @pytest.mark.benchmark(group='frequent')
@@ -104,8 +104,8 @@ def test_store_sim(benchmark):
             yield env.timeout(2)
 
     def sim():
-        env = simpy.Environment()
-        store = simpy.Store(env, capacity=5)
+        env = asimpy.Environment()
+        store = asimpy.Store(env, capacity=5)
         for _ in range(2):
             env.process(producer(env, store, 10))
         for _ in range(3):
@@ -126,8 +126,8 @@ def test_resource_sim(benchmark):
                 yield env.timeout(1)
 
     def sim():
-        env = simpy.Environment()
-        resource = simpy.Resource(env, capacity=2)
+        env = asimpy.Environment()
+        resource = asimpy.Resource(env, capacity=2)
         for _ in range(5):
             env.process(worker(env, resource))
         env.run(until=15)
@@ -152,8 +152,8 @@ def test_container_sim(benchmark):
             yield env.timeout(3)
 
     def sim():
-        env = simpy.Environment()
-        container = simpy.Container(env, capacity=10)
+        env = asimpy.Environment()
+        container = asimpy.Container(env, capacity=10)
         full_event = env.event()
         env.process(producer(env, container, full_event))
         for _ in range(2):

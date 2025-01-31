@@ -7,7 +7,7 @@ from time import monotonic, sleep
 
 import pytest
 
-from simpy.rt import RealtimeEnvironment
+from asimpy.rt import RealtimeEnvironment
 
 
 async def process(env, log, sleep_time, timeout=1):

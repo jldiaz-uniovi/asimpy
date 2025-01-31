@@ -1,13 +1,13 @@
 """
-Tests for the utility functions from :mod:`simpy.util`.
+Tests for the utility functions from :mod:`asimpy.util`.
 
 """
 
 import pytest
 
-from simpy import Interrupt
-from simpy.events import ConditionValue
-from simpy.util import start_delayed, subscribe_at
+from asimpy import Interrupt
+from asimpy.events import ConditionValue
+from asimpy.util import start_delayed, subscribe_at
 
 
 def test_start_delayed(env):

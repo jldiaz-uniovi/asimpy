@@ -6,11 +6,11 @@ used, there are several specialized subclasses of it.
 
 .. autosummary::
 
-    ~simpy.events.Event
-    ~simpy.events.Timeout
-    ~simpy.events.Process
-    ~simpy.events.AnyOf
-    ~simpy.events.AllOf
+    ~asimpy.events.Event
+    ~asimpy.events.Timeout
+    ~asimpy.events.Process
+    ~asimpy.events.AnyOf
+    ~asimpy.events.AllOf
 
 """
 
@@ -31,12 +31,12 @@ from typing import (
     TypeVar,
 )
 
-from simpy.exceptions import Interrupt
+from asimpy.exceptions import Interrupt
 
 if TYPE_CHECKING:
     from types import FrameType
 
-    from simpy.core import Environment, SimTime
+    from asimpy.core import Environment, SimTime
 
 PENDING: object = object()
 """Unique object to identify pending values of events."""
@@ -86,7 +86,7 @@ class Event:
 
     def __init__(self, env: Environment):
         self.env = env
-        """The :class:`~simpy.core.Environment` the event lives in."""
+        """The :class:`~asimpy.core.Environment` the event lives in."""
         self.callbacks: EventCallbacks = []
         """List of functions that are called when the event is processed."""
 
@@ -128,13 +128,13 @@ class Event:
 
         When an event fails (i.e. with :meth:`fail()`), the failed event's
         `value` is an exception that will be re-raised when the
-        :class:`~simpy.core.Environment` processes the event (i.e. in
-        :meth:`~simpy.core.Environment.step()`).
+        :class:`~asimpy.core.Environment` processes the event (i.e. in
+        :meth:`~asimpy.core.Environment.step()`).
 
         It is also possible for the failed event's exception to be defused by
         setting :attr:`defused` to ``True`` from an event callback. Doing so
         prevents the event's exception from being re-raised when the event is
-        processed by the :class:`~simpy.core.Environment`.
+        processed by the :class:`~asimpy.core.Environment`.
 
         """
         return hasattr(self, '_defused')
@@ -202,12 +202,12 @@ class Event:
         return self
 
     def __and__(self, other: Event) -> Condition:
-        """Return a :class:`~simpy.events.Condition` that will be triggered if
+        """Return a :class:`~asimpy.events.Condition` that will be triggered if
         both, this event and *other*, have been processed."""
         return Condition(self.env, Condition.all_events, [self, other])
 
     def __or__(self, other: Event) -> Condition:
-        """Return a :class:`~simpy.events.Condition` that will be triggered if
+        """Return a :class:`~asimpy.events.Condition` that will be triggered if
         either this event or *other* have been processed (or even both, if they
         happened concurrently)."""
         return Condition(self.env, Condition.any_events, [self, other])
@@ -225,7 +225,7 @@ EventCallbacks = List[EventCallback]
 
 
 class Timeout(Event):
-    """A :class:`~simpy.events.Event` that gets processed after a *delay* has
+    """A :class:`~asimpy.events.Event` that gets processed after a *delay* has
     passed.
 
     This event is automatically triggered when it is created.
@@ -278,7 +278,7 @@ class Initialize(Event):
 
 
 class Interruption(Event):
-    """Immediately schedules an :class:`~simpy.exceptions.Interrupt` exception
+    """Immediately schedules an :class:`~asimpy.exceptions.Interrupt` exception
     with the given *cause* to be thrown into *process*.
 
     This event is automatically triggered when it is created.
@@ -455,7 +455,7 @@ class Process(Event):
 
 
 class ConditionValue:
-    """Result of a :class:`~simpy.events.Condition`. It supports convenient
+    """Result of a :class:`~asimpy.events.Condition`. It supports convenient
     dict-like access to the triggered events and their values. The events are
     ordered by their occurrences in the condition."""
 
@@ -623,7 +623,7 @@ class Condition(Event):
 
 
 class AllOf(Condition):
-    """A :class:`~simpy.events.Condition` event that is triggered if all of
+    """A :class:`~asimpy.events.Condition` event that is triggered if all of
     a list of *events* have been successfully triggered. Fails immediately if
     any of *events* failed.
 
@@ -634,7 +634,7 @@ class AllOf(Condition):
 
 
 class AnyOf(Condition):
-    """A :class:`~simpy.events.Condition` event that is triggered if any of
+    """A :class:`~asimpy.events.Condition` event that is triggered if any of
     a list of *events* has been successfully triggered. Fails immediately if
     any of *events* failed.
 

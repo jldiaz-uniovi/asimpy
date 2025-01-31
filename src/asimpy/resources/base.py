@@ -21,8 +21,8 @@ from typing import (
     Union,
 )
 
-from simpy.core import BoundClass, Environment
-from simpy.events import Event, Process
+from asimpy.core import BoundClass, Environment
+from asimpy.events import Event, Process
 
 if TYPE_CHECKING:
     from types import TracebackType
@@ -35,7 +35,7 @@ class Put(Event, ContextManager['Put'], Generic[ResourceType]):
 
     This event (and all of its subclasses) can act as context manager and can
     be used with the :keyword:`with` statement to automatically cancel the
-    request if an exception (like an :class:`simpy.exceptions.Interrupt` for
+    request if an exception (like an :class:`asimpy.exceptions.Interrupt` for
     example) occurs:
 
     .. code-block:: python
@@ -71,7 +71,7 @@ class Put(Event, ContextManager['Put'], Generic[ResourceType]):
 
         This method has to be called if the put request must be aborted, for
         example if a process needs to handle an exception like an
-        :class:`~simpy.exceptions.Interrupt`.
+        :class:`~asimpy.exceptions.Interrupt`.
 
         If the put request was created in a :keyword:`with` statement, this
         method is called automatically.
@@ -86,7 +86,7 @@ class Get(Event, ContextManager['Get'], Generic[ResourceType]):
 
     This event (and all of its subclasses) can act as context manager and can
     be used with the :keyword:`with` statement to automatically cancel the
-    request if an exception (like an :class:`simpy.exceptions.Interrupt` for
+    request if an exception (like an :class:`asimpy.exceptions.Interrupt` for
     example) occurs:
 
     .. code-block:: python
@@ -122,7 +122,7 @@ class Get(Event, ContextManager['Get'], Generic[ResourceType]):
 
         This method has to be called if the get request must be aborted, for
         example if a process needs to handle an exception like an
-        :class:`~simpy.exceptions.Interrupt`.
+        :class:`~asimpy.exceptions.Interrupt`.
 
         If the get request was created in a :keyword:`with` statement, this
         method is called automatically.

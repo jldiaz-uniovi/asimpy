@@ -1,5 +1,5 @@
 """
-The ``simpy`` module aggregates SimPy's most used components into a single
+The ``asimpy`` module aggregates AsimPy's most used components into a single
 namespace. This is purely for convenience. You can of course also access
 everything (and more!) via their actual submodules.
 
@@ -14,13 +14,13 @@ from __future__ import annotations
 import importlib.metadata
 from typing import Tuple, Type
 
-from simpy.core import Environment
-from simpy.events import AllOf, AnyOf, Event, Process, Timeout
-from simpy.exceptions import Interrupt, SimPyException
-from simpy.resources.container import Container
-from simpy.resources.resource import PreemptiveResource, PriorityResource, Resource
-from simpy.resources.store import FilterStore, PriorityItem, PriorityStore, Store
-from simpy.rt import RealtimeEnvironment
+from asimpy.core import Environment
+from asimpy.events import AllOf, AnyOf, Event, Process, Timeout
+from asimpy.exceptions import Interrupt, SimPyException
+from asimpy.resources.container import Container
+from asimpy.resources.resource import PreemptiveResource, PriorityResource, Resource
+from asimpy.resources.store import FilterStore, PriorityItem, PriorityStore, Store
+from asimpy.rt import RealtimeEnvironment
 
 __all__ = [
     'AllOf',
@@ -101,7 +101,7 @@ if __doc__:
     assert set(__all__) == {obj.__name__ for _, objs in _toc for obj in objs}
 
 try:
-    __version__ = importlib.metadata.version('simpy')
+    __version__ = importlib.metadata.version('asimpy')
 except importlib.metadata.PackageNotFoundError:
     # package is not installed
     pass

@@ -1,6 +1,6 @@
-import simpy
-from simpy.util import delay_start
-from simpy_tracing import activate_tracing, SimulationEnd
+import asimpy
+from asimpy.util import delay_start
+from asimpy_tracing import activate_tracing, SimulationEnd
 
 #@delay_start(3)
 async def driver(env, car):
@@ -8,7 +8,7 @@ async def driver(env, car):
     car.action.interrupt()
 
 class Car(object):
-    def __init__(self, env: simpy.Environment):
+    def __init__(self, env: asimpy.Environment):
         self.env = env
         self.action = env.process(self.run())
 
@@ -20,7 +20,7 @@ class Car(object):
             try:
                 await self.env.process(self.charge(charge_duration))
                 # await self.charge(charge_duration)
-            except simpy.Interrupt:
+            except asimpy.Interrupt:
                 # When we received an interrupt, we stop charging and
                 # switch to the "driving" state
                 print('Was interrupted. Hope, the battery is full enough ...')
@@ -33,7 +33,7 @@ class Car(object):
         await self.env.timeout(duration)
 
 
-env = simpy.Environment()
+env = asimpy.Environment()
 activate_tracing(env, "step")
 activate_tracing(env, "schedule")
 car = Car(env)

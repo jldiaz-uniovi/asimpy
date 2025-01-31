@@ -7,14 +7,14 @@ import re
 
 import pytest
 
-import simpy
+import asimpy
 
 
 def test_interruption(env):
     """Processes can be interrupted while waiting for other events."""
 
     async def interruptee(env):
-        with pytest.raises(simpy.Interrupt, match='interrupt!'):
+        with pytest.raises(asimpy.Interrupt, match='interrupt!'):
             await env.timeout(10)
 
     async def interruptor(env):
@@ -36,7 +36,7 @@ def test_concurrent_interrupts(env, log):
         while True:
             try:
                 await env.timeout(10)
-            except simpy.Interrupt as interrupt:
+            except asimpy.Interrupt as interrupt:
                 log.append((env.now, interrupt.cause))
 
     async def farmer(env, name, fox):
@@ -60,7 +60,7 @@ def test_concurrent_interrupts_and_events(env, log):
             try:
                 await coup
                 log.append(f'coup completed at {env.now}')
-            except simpy.Interrupt:
+            except asimpy.Interrupt:
                 log.append(f'coup interrupted at {env.now}')
             else:
                 return
@@ -87,7 +87,7 @@ def test_init_interrupt(env):
         try:
             await env.timeout(10)
             pytest.fail('Should have been interrupted.')
-        except simpy.Interrupt:
+        except asimpy.Interrupt:
             assert env.now == 0
 
     async def root(env):
@@ -135,7 +135,7 @@ def test_multiple_interrupts(env):
     async def child(env):
         try:
             await env.timeout(1)
-        except simpy.Interrupt as i:
+        except asimpy.Interrupt as i:
             return i.cause
 
     async def parent(env):
@@ -167,7 +167,7 @@ def test_immediate_interrupt(env, log):
     async def child(env, log):
         try:
             await env.event()
-        except simpy.Interrupt:
+        except asimpy.Interrupt:
             log.append(env.now)
 
     async def parent(env, log):
@@ -189,7 +189,7 @@ def test_interrupt_event(env):
     async def child(env):
         try:
             await env.event()
-        except simpy.Interrupt:
+        except asimpy.Interrupt:
             assert env.now == 5
 
     async def parent(env):
@@ -205,7 +205,7 @@ def test_concurrent_behaviour(env):
     async def proc_a(env):
         timeouts = [env.timeout(0) for i in range(2)]
         while timeouts:
-            with pytest.raises(simpy.Interrupt):
+            with pytest.raises(asimpy.Interrupt):
                 await timeouts.pop(0)
 
     async def proc_b(_, proc_a):

@@ -1,5 +1,5 @@
-import simpy
-from simpy_tracing import activate_tracing
+import asimpy
+from asimpy_tracing import activate_tracing
 
 async def car(env, name, bcs, driving_time, charge_duration):
     # Simulate driving to the BCS
@@ -16,11 +16,11 @@ async def car(env, name, bcs, driving_time, charge_duration):
         print('%s leaving the bcs at %s' % (name, env.now))
 
 
-env = simpy.Environment()
+env = asimpy.Environment()
 activate_tracing(env, "step")
 activate_tracing(env, "schedule")
 
-bcs = simpy.Resource(env, capacity=2)        
+bcs = asimpy.Resource(env, capacity=2)        
 for i in range(4):
     proc = car(env, 'Car %d' % i, bcs, i*2, 5)
     proc.__name__ = f"car_{i}"

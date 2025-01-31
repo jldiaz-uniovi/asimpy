@@ -33,17 +33,17 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, List, Optional, Type
 
-from simpy.core import BoundClass, Environment, SimTime
-from simpy.resources import base
+from asimpy.core import BoundClass, Environment, SimTime
+from asimpy.resources import base
 
 if TYPE_CHECKING:
     from types import TracebackType
 
-    from simpy.events import Process
+    from asimpy.events import Process
 
 
 class Preempted:
-    """Cause of a preemption :class:`~simpy.exceptions.Interrupt` containing
+    """Cause of a preemption :class:`~asimpy.exceptions.Interrupt` containing
     information about the preemption.
 
     """
@@ -55,7 +55,7 @@ class Preempted:
         resource: Resource,
     ):
         self.by = by
-        """The preempting :class:`simpy.events.Process`."""
+        """The preempting :class:`asimpy.events.Process`."""
         self.usage_since = usage_since
         """The simulation time at which the preempted process started to use
         the resource."""
@@ -65,7 +65,7 @@ class Preempted:
 
 class Request(base.Put):
     """Request usage of the *resource*. The event is triggered once access is
-    granted. Subclass of :class:`simpy.resources.base.Put`.
+    granted. Subclass of :class:`asimpy.resources.base.Put`.
 
     If the maximum capacity of users has not yet been reached, the request is
     triggered immediately. If the maximum capacity has been
@@ -98,7 +98,7 @@ class Request(base.Put):
 
 class Release(base.Get):
     """Releases the usage of *resource* granted by *request*. This event is
-    triggered immediately. Subclass of :class:`simpy.resources.base.Get`.
+    triggered immediately. Subclass of :class:`asimpy.resources.base.Get`.
 
     """
 
@@ -172,7 +172,7 @@ class Resource(base.BaseResource):
     If all slots are taken, requests are enqueued. Once a usage request is
     released, a pending request will be triggered.
 
-    The *env* parameter is the :class:`~simpy.core.Environment` instance the
+    The *env* parameter is the :class:`~asimpy.core.Environment` instance the
     resource is bound to.
 
     """
@@ -188,7 +188,7 @@ class Resource(base.BaseResource):
         using the resource."""
         self.queue = self.put_queue
         """Queue of pending :class:`Request` events. Alias of
-        :attr:`~simpy.resources.base.BaseResource.put_queue`.
+        :attr:`~asimpy.resources.base.BaseResource.put_queue`.
         """
 
     @property
@@ -225,7 +225,7 @@ class Resource(base.BaseResource):
 
 
 class PriorityResource(Resource):
-    """A :class:`~simpy.resources.resource.Resource` supporting prioritized
+    """A :class:`~asimpy.resources.resource.Resource` supporting prioritized
     requests.
 
     Pending requests in the :attr:`~Resource.queue` are sorted in ascending
@@ -235,11 +235,11 @@ class PriorityResource(Resource):
 
     PutQueue = SortedQueue
     """Type of the put queue. See
-    :attr:`~simpy.resources.base.BaseResource.put_queue` for details."""
+    :attr:`~asimpy.resources.base.BaseResource.put_queue` for details."""
 
     GetQueue = list
     """Type of the get queue. See
-    :attr:`~simpy.resources.base.BaseResource.get_queue` for details."""
+    :attr:`~asimpy.resources.base.BaseResource.get_queue` for details."""
 
     def __init__(self, env: Environment, capacity: int = 1):
         super().__init__(env, capacity)
@@ -262,10 +262,10 @@ class PriorityResource(Resource):
 
 
 class PreemptiveResource(PriorityResource):
-    """A :class:`~simpy.resources.resource.PriorityResource` with preemption.
+    """A :class:`~asimpy.resources.resource.PriorityResource` with preemption.
 
     If a request is preempted, the process of that request will receive an
-    :class:`~simpy.exceptions.Interrupt` with a :class:`Preempted` instance as
+    :class:`~asimpy.exceptions.Interrupt` with a :class:`Preempted` instance as
     cause.
 
     """
