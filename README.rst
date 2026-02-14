@@ -1,15 +1,20 @@
-AsimPy
+.. image:: docs/_static/asimpy-logo.png
+   :width: 400
+   :alt: aSimPy logo
+   :align: center
+
+aSimPy
 ======
 
 
-AsimPy is a fork of SimPy 4.1.1 which replaces `yield` with `await` (and thus
+aSimPy is a fork of SimPy 4.1.1 which replaces `yield` with `await` (and thus
 requires process to be modeled as `async` functions).
 
-AsimPy is thus conceptually equivalent to SimPy, except for the "syntacic sugar"
+aSimPy is thus conceptually equivalent to SimPy, except for the "syntacic sugar"
 of using `await` to wait for timeouts or events, instead of `yield` which is
 less readable.
 
-AsimPy does not have a proper documentation yet, but you can use the `SimPy`__ 
+aSimPy does not have a proper documentation yet, but you can use the `SimPy`__ 
 documentation as a reference, and change any `simpy` to `asimpy` and any 
 `yield` to `await`, and also use `async` functions instead of generator 
 functions to model Processes.
